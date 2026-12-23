@@ -277,7 +277,7 @@ struct LogDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 // [FIX-261106-07] The same redaction as the list's Share and
                 // Export Diagnostics; the button appears once the copy exists.
-                if let shareCopy { ShareLink(item: shareCopy) } else { ProgressView() }
+                if let shareCopy { CompatShareLink(item: shareCopy) } else { ProgressView() }
             }
         }
         .task {
@@ -301,7 +301,7 @@ private struct LogTextView: UIViewRepresentable {
     let text: String
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = UITextView(usingTextLayoutManager: true)
+        let textView = compatMakeTextView()
         textView.isEditable = false
         textView.isSelectable = true
         textView.backgroundColor = .clear

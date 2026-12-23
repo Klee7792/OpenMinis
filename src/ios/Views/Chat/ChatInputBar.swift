@@ -71,6 +71,7 @@ struct SwipeToSendHint: View {
 // MARK: - Flow Layout
 
 /// A custom Layout that arranges subviews in a wrapping horizontal flow.
+@available(iOS 16.0, *)
 private struct FlowLayout: Layout {
     var hSpacing: CGFloat = 8
     var vSpacing: CGFloat = 8
@@ -164,6 +165,26 @@ struct AttachmentGridHeightKey: PreferenceKey {
 struct TranscriptHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// iOS 15 fallback for `FlowLayout`: horizontal scrolling row of chips.
+private struct CompatAttachmentFlow<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            CompatAttachmentFlow { content }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) { content }
+            }
+        }
+    }
 }
 
 struct InputAttachmentGridView: View {
@@ -558,7 +579,7 @@ struct PastedTextChipRow: View {
             .padding(.trailing, 4)
         }
         .sheet(item: $previewEntry) { entry in
-            NavigationStack {
+            CompatNavigationStack {
                 ScrollView {
                     // Read-only by construction: selectable text (copyable),
                     // deliberately NOT a TextEditor.
@@ -609,7 +630,7 @@ struct AttachmentPreviewSheet: View {
     var body: some View {
         let start = Self.previewStartIndex(of: initialID, in: attachments.map(\.id))
         let shown = index ?? start
-        NavigationStack {
+        CompatNavigationStack {
             AttachmentPreviewView(urls: attachments.map(\.cacheURL), initialIndex: start,
                                   onIndexChange: { index = $0 })
                 .navigationTitle(attachments.indices.contains(shown) ? attachments[shown].fileName : "")
@@ -665,24 +686,6 @@ private struct AttachmentPreviewView: UIViewControllerRepresentable {
         func numberOfPreviewItems(in controller: QLPreviewController) -> Int { urls.count }
         func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem {
             urls[index] as NSURL
-        }
-    }
-}
-
-// MARK: - Video File Transferable (for PhotosPicker video export)
-
-struct VideoFileTransferable: Transferable {
-    let url: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(contentType: .movie) { video in
-            SentTransferredFile(video.url)
-        } importing: { received in
-            // Copy to a temp location so the file outlives the picker callback
-            let tmp = FileManager.default.temporaryDirectory
-                .appendingPathComponent(UUID().uuidString.prefix(8) + "_" + received.file.lastPathComponent)
-            try FileManager.default.copyItem(at: received.file, to: tmp)
-            return Self(url: tmp)
         }
     }
 }
@@ -1999,6 +2002,7 @@ struct PastableTextView: UIViewRepresentable {
         return tv
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView tv: PastableUITextView, context: Context) -> CGSize? {
         let width = proposal.width ?? SceneMetrics.bounds.width
         // [T-share-url-input-height] UITextView.sizeThatFits returns the

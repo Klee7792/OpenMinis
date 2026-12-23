@@ -12,7 +12,7 @@ import SwiftUI
 
 // MARK: - Settings Sheet
 
-private enum SettingsDestination: Hashable {
+private enum SettingsDestination: Hashable, Codable {
     case providers
     case providerDetail(instanceId: String)
     case modelGroups
@@ -50,11 +50,11 @@ struct SettingsSheet: View {
     @AppStorage("appearanceMode") private var appearanceMode: Int = 0
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
-    @State private var navPath = NavigationPath()
+    @State private var navPath: [SettingsDestination] = []
     @State private var showFeedbackDialog = false
 
     var body: some View {
-        NavigationStack(path: $navPath) {
+        CompatPathNavigationStack(path: $navPath) {
             List {
                 Section {
                     NavigationLink {
@@ -293,16 +293,16 @@ struct SettingsSheet: View {
                 // Tailscale, and the Shell Container's DNS, which the Rootfs
                 // Management page also keeps.
                 Section("Network") {
-                    NavigationLink(value: SettingsDestination.network) {
+                    settingsNavigationLink(.network) {
                         settingsRow("Network Routing", symbol: "network", color: .indigo)
                     }
-                    NavigationLink(value: SettingsDestination.proxies) {
+                    settingsNavigationLink(.proxies) {
                         settingsRow("Proxies", symbol: "arrow.triangle.branch", color: .orange)
                     }
-                    NavigationLink(value: SettingsDestination.tailscale) {
+                    settingsNavigationLink(.tailscale) {
                         settingsRow("Tailscale", symbol: "point.3.connected.trianglepath.dotted", color: .blue)
                     }
-                    NavigationLink(value: SettingsDestination.containerDns) {
+                    settingsNavigationLink(.containerDns) {
                         settingsRow("Shell Container DNS", symbol: "server.rack", color: .teal)
                     }
                     // [FEAT-261019-10] minis-bonjour on/off (default on).
@@ -419,68 +419,6 @@ struct SettingsSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
-            .navigationDestination(for: SettingsDestination.self) { dest in
-                switch dest {
-                case .providers:
-                    ProviderInstancesView()
-                case .providerDetail(let id):
-                    ProviderInstanceDetailView(instanceId: id)
-                case .modelGroups:
-                    ModelGroupsView()
-                case .modelGroupDetail(let id):
-                    ModelGroupDetailView(groupId: id)
-                case .usage:
-                    UsageStatsView()
-                case .skills:
-                    SkillsManagementView()
-                case .soul:
-                    SoulSettingsView()
-                case .tools:
-                    ToolsSettingsView()
-                case .memory:
-                    MemoryManagementView()
-                case .storage:
-                    StorageManagementView()
-                case .mountedFolders:
-                    MountedFoldersSettingsView()
-                case .sharedFolders:
-                    SharedFoldersSettingsView()
-                case .logs:
-                    // Pull a one-shot tab hint from the deep link router
-                    // (e.g. `?tab=config-audit`). LogManagementView clears
-                    // its local state independently; the published value
-                    // here is consumed once and reset to nil.
-                    LogManagementView(initialTab: deepLink.pendingLogsTab ?? "logs")
-                        .onAppear { deepLink.pendingLogsTab = nil }
-                case .appearance:
-                    AppearanceSettingsView()
-                case .background:
-                    EnhancedBackgroundSettingsView()
-                case .about:
-                    AboutView()
-                case .environments:
-                    EnvironmentVariablesView()
-                case .network:
-                    NetworkSettingsView(page: .routing)
-                case .tailscale:
-                    NetworkSettingsView(page: .tailscale)
-                case .proxies:
-                    NetworkSettingsView(page: .proxies)
-                case .proxyDetail(let proxyId):
-                    NetworkSettingsView(page: .proxies, initialEditProxyId: proxyId)
-                case .containerDns:
-                    ContainerDnsSettingsView()
-                case .permissions:
-                    OffloadPermissionSettingsView()
-                // [T-mcp-oauth-deeplink] Detail = the list view told to open
-                // the server's edit sheet on appear; a deleted/unknown server
-                // just lands on the list (no crash, sensible fallback).
-                case .mcpIntegrations:
-                    MCPIntegrationsView()
-                case .mcpServerDetail(let serverId):
-                    MCPIntegrationsView(initialEditServerId: serverId)
-                }
-            }
             .onAppear {
                 applyPendingDeepLink()
                 // Legacy flags — kept so older call sites keep working.
@@ -512,11 +450,90 @@ struct SettingsSheet: View {
             .onChange(of: deepLink.pendingSettingsTarget) { _ in
                 applyPendingDeepLink()
             }
+        } destination: { dest in
+            settingsDestinationView(dest)
         }
         // [FEAT-261105-11] Mirrored in Arabic / Persian; a no-op otherwise.
         .settingsLayoutDirection()
         .preferredColorScheme(appearanceMode == 1 ? .light : appearanceMode == 2 ? .dark : nil)
         .appFontScale()
+    }
+
+    /// Destination views for the settings stack (shared by the iOS 16+
+    /// value-based links and the iOS 15 NavigationView fallback).
+    @ViewBuilder
+    private func settingsDestinationView(_ dest: SettingsDestination) -> some View {
+        switch dest {
+        case .providers:
+            ProviderInstancesView()
+        case .providerDetail(let id):
+            ProviderInstanceDetailView(instanceId: id)
+        case .modelGroups:
+            ModelGroupsView()
+        case .modelGroupDetail(let id):
+            ModelGroupDetailView(groupId: id)
+        case .usage:
+            UsageStatsView()
+        case .skills:
+            SkillsManagementView()
+        case .soul:
+            SoulSettingsView()
+        case .tools:
+            ToolsSettingsView()
+        case .memory:
+            MemoryManagementView()
+        case .storage:
+            StorageManagementView()
+        case .mountedFolders:
+            MountedFoldersSettingsView()
+        case .sharedFolders:
+            SharedFoldersSettingsView()
+        case .logs:
+            // Pull a one-shot tab hint from the deep link router
+            // (e.g. `?tab=config-audit`). LogManagementView clears
+            // its local state independently; the published value
+            // here is consumed once and reset to nil.
+            LogManagementView(initialTab: deepLink.pendingLogsTab ?? "logs")
+                .onAppear { deepLink.pendingLogsTab = nil }
+        case .appearance:
+            AppearanceSettingsView()
+        case .background:
+            EnhancedBackgroundSettingsView()
+        case .about:
+            AboutView()
+        case .environments:
+            EnvironmentVariablesView()
+        case .network:
+            NetworkSettingsView(page: .routing)
+        case .tailscale:
+            NetworkSettingsView(page: .tailscale)
+        case .proxies:
+            NetworkSettingsView(page: .proxies)
+        case .proxyDetail(let proxyId):
+            NetworkSettingsView(page: .proxies, initialEditProxyId: proxyId)
+        case .containerDns:
+            ContainerDnsSettingsView()
+        case .permissions:
+            OffloadPermissionSettingsView()
+        // [T-mcp-oauth-deeplink] Detail = the list view told to open
+        // the server's edit sheet on appear; a deleted/unknown server
+        // just lands on the list (no crash, sensible fallback).
+        case .mcpIntegrations:
+            MCPIntegrationsView()
+        case .mcpServerDetail(let serverId):
+            MCPIntegrationsView(initialEditServerId: serverId)
+        }
+    
+    }
+
+    @ViewBuilder
+    private func settingsNavigationLink<L: View>(_ dest: SettingsDestination,
+                                                 @ViewBuilder label: () -> L) -> some View {
+        if #available(iOS 16.0, *) {
+            NavigationLink(value: dest, label: label)
+        } else {
+            NavigationLink(destination: settingsDestinationView(dest), label: label)
+        }
     }
 
     /// A settings row: a title and a white symbol in a coloured circle, like
@@ -546,7 +563,7 @@ struct SettingsSheet: View {
         // Reset path so deep links are predictable: a deep link always
         // lands on the requested destination as the only stack entry,
         // not on top of whatever the user was browsing earlier.
-        navPath = NavigationPath()
+        navPath = []
         switch target {
         case .home:
             break // already at Settings root

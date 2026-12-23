@@ -73,7 +73,18 @@ extension ContentView {
 
     // MARK: - Split Layout (iPad / wide window)
 
+    @ViewBuilder
     var splitLayout: some View {
+        if #available(iOS 16.0, *) {
+            nativeSplitLayout
+        } else {
+            legacySplitLayout
+        }
+    }
+
+    /// iOS 16+ two-column layout (unchanged from upstream).
+    @available(iOS 16.0, *)
+    private var nativeSplitLayout: some View {
         // [T-ios-gh29-font-scale-split-column] App-base font scale for the iPad
         // split view. `appFontScale()` is environment-based (`.dynamicTypeSize`),
         // and SwiftUI environment does NOT bridge across NavigationSplitView's
@@ -99,12 +110,26 @@ extension ContentView {
         }
     }
 
+    /// iOS 15 two-column fallback: `NavigationView` in columns style.
+    private var legacySplitLayout: some View {
+        NavigationView {
+            sessionList(useNavigationLinks: false)
+                .appFontScale()
+            detailView
+                .appFontScale()
+                .background(SidebarEdgeSwipe(stored: $storedColumnVisibility))
+                .environment(\.listDrawerPresence, listDrawerPresence)
+        }
+        .navigationViewStyle(DoubleColumnNavigationViewStyle())
+    }
+
     /// [UI-261025-04] The split view's column visibility over its stored
     /// form. Only writes made while the app is active are kept: the user
     /// tapping the sidebar button. What the system sets while laying the
     /// window out in the background (snapshots) is not remembered. Static,
     /// capturing only the storage binding (the stale ContentView copy crash
     /// family).
+    @available(iOS 16.0, *)
     static func columnVisibilityBinding(_ stored: Binding<String>) -> Binding<NavigationSplitViewVisibility> {
         Binding(
             get: {
@@ -127,53 +152,59 @@ extension ContentView {
     // MARK: - Stack Layout (iPhone / narrow window)
 
     var stackLayout: some View {
-        NavigationStack(path: $navigationPath) {
+        CompatPathNavigationStack(path: $navigationPath) {
             sessionList(useNavigationLinks: true)
-                .navigationDestination(for: String.self) { id in
-                    // `.id(id)` mirrors detailView (iPad): navigationDestination
-                    // views are identified by stack depth, not path value, so
-                    // replacing the top element in place (menu "New Chat" swaps
-                    // [current] → [draft]) would otherwise reuse the old view's
-                    // @StateObject vm and nothing visibly changes.
-                    if id.hasPrefix("remote:") {
-                        let parts = id.split(separator: ":", maxSplits: 2)
-                        if parts.count == 3 {
-                            AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]))
-                                .id(id)
-                        }
-                    } else {
-                        AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id, draftId: Self.isNewSessionId(id) ? id : nil, initialGroupId: Self.extractGroupId(from: id))
-                            .id(id)
-                            .onAppear {
-                                if currentStackSessionId != id {
-                                    currentStackSessionId = id
-                                    // [T-ios-stacknav-transition-attributegraph-race]
-                                    // Keep the outgoing-id tracker in lockstep.
-                                    // This branch fires exactly when the two
-                                    // have DIVERGED — the "swallowed push left
-                                    // currentStackSessionId set to a target
-                                    // that never appeared" case documented on
-                                    // the .moveInputToSession handler — and it
-                                    // mounts a chat WITHOUT a navigationPath
-                                    // change, so the observer that normally
-                                    // maintains previousStackSessionId does not
-                                    // run. Left unsynced, the next real
-                                    // transition would suspend whichever id the
-                                    // last observer pass recorded instead of
-                                    // the vm actually on screen: the wrong vm
-                                    // stalls and the real outgoing one keeps
-                                    // publishing into its teardown.
-                                    previousStackSessionId = id
-                                }
-                                SessionBadgeStore.shared.remove(.unread, for: id)
-                                shareLog.info("🔄SESSION stackNav APPEAR id=\(id)")
-                                HangDetector.mark("chat appear")  // [T-main-stall-marks]
-                            }
-                            .onDisappear {
-                                shareLog.info("🔄SESSION stackNav DISAPPEAR id=\(id)")
-                                HangDetector.mark("chat disappear")  // [T-main-stall-marks]
-                            }
+        } destination: { id in
+            stackSessionDestination(id)
+        }
+    }
+
+    /// The pushed chat page for a stack path id (also used as the iOS 15
+    /// fallback destination of the remote-session link).
+    @ViewBuilder
+    func stackSessionDestination(_ id: String) -> some View {
+        // `.id(id)` mirrors detailView (iPad): navigationDestination
+        // views are identified by stack depth, not path value, so
+        // replacing the top element in place (menu "New Chat" swaps
+        // [current] → [draft]) would otherwise reuse the old view's
+        // @StateObject vm and nothing visibly changes.
+        if id.hasPrefix("remote:") {
+            let parts = id.split(separator: ":", maxSplits: 2)
+            if parts.count == 3 {
+                AIChatView(sessionId: String(parts[2]), remoteDeviceId: String(parts[1]))
+                    .id(id)
+            }
+        } else {
+            AIChatView(sessionId: Self.isNewSessionId(id) ? nil : id, draftId: Self.isNewSessionId(id) ? id : nil, initialGroupId: Self.extractGroupId(from: id))
+                .id(id)
+                .onAppear {
+                    if currentStackSessionId != id {
+                        currentStackSessionId = id
+                        // [T-ios-stacknav-transition-attributegraph-race]
+                        // Keep the outgoing-id tracker in lockstep.
+                        // This branch fires exactly when the two
+                        // have DIVERGED — the "swallowed push left
+                        // currentStackSessionId set to a target
+                        // that never appeared" case documented on
+                        // the .moveInputToSession handler — and it
+                        // mounts a chat WITHOUT a navigationPath
+                        // change, so the observer that normally
+                        // maintains previousStackSessionId does not
+                        // run. Left unsynced, the next real
+                        // transition would suspend whichever id the
+                        // last observer pass recorded instead of
+                        // the vm actually on screen: the wrong vm
+                        // stalls and the real outgoing one keeps
+                        // publishing into its teardown.
+                        previousStackSessionId = id
                     }
+                    SessionBadgeStore.shared.remove(.unread, for: id)
+                    shareLog.info("🔄SESSION stackNav APPEAR id=\(id)")
+                    HangDetector.mark("chat appear")  // [T-main-stall-marks]
+                }
+                .onDisappear {
+                    shareLog.info("🔄SESSION stackNav DISAPPEAR id=\(id)")
+                    HangDetector.mark("chat disappear")  // [T-main-stall-marks]
                 }
         }
     }

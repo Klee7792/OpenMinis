@@ -5,21 +5,13 @@
 //  [UI-261025-03] Whether the system puts this window's bars in its vertical
 //  bar (iPhone Duo), for SwiftUI views.
 //
+//  `UITraitCollection.verticalBarEdge` is iOS 27 and not in the iOS 26 SDK
+//  this app is built with, so the probe always reports false (horizontal bar).
+//
 
 import SwiftUI
 import UIKit
 
-/// [UI-261025-03] Reports whether the system currently uses its vertical bar
-/// for this window - `UITraitCollection.verticalBarEdge` (iOS 27.1) is
-/// leading or trailing: iPhone Duo's outer screen, its inner screen in
-/// landscape. False on every other device, posture and system, where the
-/// value is `.unspecified`. SwiftUI has no environment value for it, so a
-/// zero-size UIKit view reads the trait and follows its changes (fold,
-/// unfold, rotate).
-///
-/// The view keeps the Binding only, never the SwiftUI view that owns the
-/// state (the stale-view-copy crash family), and writes on the next run loop
-/// turn, never during a SwiftUI update.
 struct VerticalBarProbe: UIViewRepresentable {
     @Binding var usesVerticalBar: Bool
 
@@ -31,12 +23,6 @@ struct VerticalBarProbe: UIViewRepresentable {
             super.init(frame: frame)
             isUserInteractionEnabled = false
             isHidden = true
-            if #available(iOS 27.1, *) {
-                registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
-                    (probe: ProbeView, _: UITraitCollection) in
-                    probe.report()
-                }
-            }
         }
 
         @available(*, unavailable)
@@ -48,10 +34,7 @@ struct VerticalBarProbe: UIViewRepresentable {
         }
 
         func report() {
-            var vertical = false
-            if #available(iOS 27.1, *) {
-                vertical = traitCollection.verticalBarEdge != .unspecified
-            }
+            let vertical = false
             guard vertical != last else { return }
             last = vertical
             let onChange = onChange
@@ -60,14 +43,10 @@ struct VerticalBarProbe: UIViewRepresentable {
     }
 
     /// [FIX-261027-01] The same answer read from the foreground scene's key
-    /// window right now, to seed the state the probe will keep up to date
-    /// (the probe itself only reports once it is in a window, a run loop
-    /// turn later). False before iOS 27.1 and when no scene is connected yet.
+    /// window right now. Always false without the vertical-bar trait.
     @MainActor
     static func sceneUsesVerticalBar() -> Bool {
-        guard #available(iOS 27.1, *), let scene = SceneMetrics.activeWindowScene() else { return false }
-        let traits = scene.keyWindow?.traitCollection ?? scene.traitCollection
-        return traits.verticalBarEdge != .unspecified
+        false
     }
 
     func makeUIView(context: Context) -> ProbeView {
@@ -81,6 +60,7 @@ struct VerticalBarProbe: UIViewRepresentable {
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: ProbeView, context: Context) -> CGSize? {
         .zero
     }

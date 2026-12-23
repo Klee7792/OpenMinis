@@ -184,6 +184,7 @@ struct UnreadSourceLabel: View {
 /// long message), and none gets less than its minimum (or its ideal width,
 /// when that is smaller). All truncate at the tail. Placement is mirrored for
 /// right-to-left languages by SwiftUI.
+@available(iOS 16.0, *)
 struct TitleTagLayout: Layout {
     var spacing: CGFloat
     /// Minimum width of each subview, in order; missing entries are 0.
@@ -271,5 +272,27 @@ struct UnreadFlashBackground: View {
         IOS16TxnProbe.tag(.unreadFlash)
         opacity = 0.12
         withAnimation(.easeOut(duration: 0.6)) { opacity = 0 }
+    }
+}
+
+/// iOS 15 fallback for `TitleTagLayout`: plain HStack (no width balancing).
+struct CompatTitleTagLayout<Content: View>: View {
+    let spacing: CGFloat
+    let minWidths: [CGFloat]
+    let content: Content
+
+    init(spacing: CGFloat, minWidths: [CGFloat], @ViewBuilder content: () -> Content) {
+        self.spacing = spacing
+        self.minWidths = minWidths
+        self.content = content()
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            TitleTagLayout(spacing: spacing, minWidths: minWidths) { content }
+        } else {
+            HStack(spacing: spacing) { content }
+        }
     }
 }

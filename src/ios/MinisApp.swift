@@ -293,7 +293,7 @@ struct MinisApp: App {
                         HandoffPackageUnsupportedView(packageURL: pending.url) { openRouter.pendingPackage = nil }
                             .settingsLayoutDirection()
                     } else {
-                    NavigationStack {
+                    CompatNavigationStack {
                         // Opens on the RESTORE tab with the package already
                         // loaded. Someone who just tapped a .minisbak is mid
                         // device-migration — landing them on the backup form
@@ -367,10 +367,7 @@ struct MinisApp: App {
                     ConfigRegistry.shared.registerBuiltinsIfNeeded()
                     // Register notification delegate for shortcut task tap-to-open
                     ShortcutNotificationDelegate.shared.register()
-                    // Register App Shortcuts with the system so Siri and Spotlight discover them
-                    if #available(iOS 17.0, *) {
-                        MinisShortcutsProvider.updateAppShortcutParameters()
-                    }
+                    // App Intents (Siri / Shortcuts) are removed in the iOS 15 port.
                     // Start logging if previously enabled
                     LoggingManager.shared.startIfEnabled()
                     // HangFix(2026-05-14) — always-on hang detector. Was
@@ -602,17 +599,7 @@ struct MinisApp: App {
                 // unread conversations, which only reading them clears.
                 BackgroundKeepAliveManager.shared.refreshActiveTaskBadge()
                 BackgroundInterruptionTracker.shared.checkOnForeground()
-                // [T-shortcuts-diag-and-pending] Scan for AppIntent runs that
-                // were marked pending but never cleared (i.e. the process was
-                // suspended before the completion path ran). Records where the
-                // user hadn't enabled Background Keep-Alive at the time get a
-                // one-shot guidance notification with the setting to turn on;
-                // stale (>24h) records are dropped silently.
-                // [T-shortcut-orphan-false-positive] Now async: it verifies
-                // against ChatStore whether each orphan actually completed before
-                // warning. Wrapped in a Task so scenePhase handling stays
-                // synchronous; the scan is advisory and nothing below depends on it.
-                Task { await ShortcutRunTracker.checkPendingOnForeground() }
+                // App Intents / ShortcutRunTracker removed in the iOS 15 port.
                 AgentLiveActivityManager.shared.cleanupStaleActivities(source: "scenePhase.active")
                 // [T-ios-live-activity-soft-finish] If a completed task's Live
                 // Activity is lingering (soft-finished, awaiting the user), the
@@ -757,10 +744,13 @@ struct MinisApp: App {
 
     // MARK: - FileProvider
 
-    private static let fileProviderDomain = NSFileProviderDomain(
-        identifier: NSFileProviderDomainIdentifier("com.openminis.app.files"),
-        displayName: "Minis"
-    )
+    @available(iOS 16.0, *)
+    private static var fileProviderDomain: NSFileProviderDomain {
+        NSFileProviderDomain(
+            identifier: NSFileProviderDomainIdentifier("com.openminis.app.files"),
+            displayName: "Minis"
+        )
+    }
 
     /// Bumped when we need to force-rebuild the FileProvider domain on next launch
     /// (e.g. after a bug where iOS Files ended up paused and only a full
@@ -821,6 +811,7 @@ struct MinisApp: App {
     }
 
     private static func registerFileProviderDomain() {
+        guard #available(iOS 16.0, *) else { return }
         logAppUpdateMarkerForFPTrace()
 
         // [T-ios-fp-mac-bootcrash] Circuit breaker, NOT a blanket disable.
@@ -1034,6 +1025,7 @@ struct MinisApp: App {
     }
 
     private static func signalFileProvider() {
+        guard #available(iOS 16.0, *) else { return }
         NSFileProviderManager(for: fileProviderDomain)?.signalEnumerator(for: .rootContainer) { error in
             if let error {
                 lifecycleLog.warning("[FileProvider] signal failed: \(error.localizedDescription)")

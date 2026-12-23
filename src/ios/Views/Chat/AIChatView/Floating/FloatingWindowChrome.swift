@@ -63,11 +63,9 @@ private struct FloatingFoldReader: View {
     }
 
     private func folds(_ proxy: GeometryProxy) -> [CGRect] {
-        guard #available(iOS 27.1, *) else { return [] }
-        let width = proxy.size.width
-        return proxy.reservedRegions(kind: .division).filter(\.isActive).map(\.frame).map { f in
-            direction == .rightToLeft ? CGRect(x: width - f.maxX, y: f.minY, width: f.width, height: f.height) : f
-        }
+        // `GeometryProxy.reservedRegions` is iOS 27 and not in the iOS 26 SDK.
+        _ = proxy
+        return []
     }
 
     private func report(_ proxy: GeometryProxy) {

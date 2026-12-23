@@ -1160,7 +1160,7 @@ final class BackgroundKeepAliveManager: NSObject, ObservableObject, CLLocationMa
                                    draftAliases: SessionActivityTracker.shared.draftAliases,
                                    subAgentSessions: SessionActivityTracker.shared.subAgentSessions)
         lastBadgeTotal = total
-        UNUserNotificationCenter.current().setBadgeCount(total) { err in
+        compatSetBadgeCount(total) { err in
             if let err {
                 logger.error("[Badge] setBadgeCount failed: \(err.localizedDescription)")
             }
@@ -2204,7 +2204,7 @@ struct BackgroundInterruptionBanner: View {
                 .gesture(swipeToDismiss)
                 .animation(.spring(response: 0.35), value: tracker.showBanner)
                 .sheet(isPresented: $showSettings) {
-                    NavigationStack { EnhancedBackgroundSettingsView() }
+                    CompatNavigationStack { EnhancedBackgroundSettingsView() }
                 }
                 // [T-ios-scene-create-watchdog-corelocation] Subscribe only once
                 // the banner is actually on screen — the subscription exists to
@@ -2269,7 +2269,7 @@ struct BackgroundInterruptionBanner: View {
         .padding(.top, 4)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(Color.orange.gradient)
+                .fill(Color.orange)
                 .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
         )
         .padding(.horizontal, 12)

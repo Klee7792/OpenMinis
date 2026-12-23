@@ -157,7 +157,7 @@ struct ProviderInstancesView: View {
             }
         }
         .sheet(isPresented: $showAddProvider) {
-            NavigationStack {
+            CompatNavigationStack {
                 AddProviderView()
             }
             .macSheetFrame()
@@ -380,7 +380,7 @@ private struct InstanceRow: View {
                         .foregroundStyle(.quaternary)
                     Text(credentialSummary)
                         .font(.caption)
-                        .foregroundStyle(credentialDisplay.needsReauth ? AnyShapeStyle(Color.red) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(credentialDisplay.needsReauth ? CompatAnyShapeStyle(Color.red) : CompatAnyShapeStyle(.secondary))
                         .lineLimit(1)
                 }
                 if modelCount > 0 {

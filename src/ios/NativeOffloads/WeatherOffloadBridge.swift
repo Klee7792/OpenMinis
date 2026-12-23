@@ -18,6 +18,12 @@ import CoreLocation
         longitude lng: Double,
         completion: @escaping (NSDictionary?, Error?) -> Void
     ) {
+        guard #available(iOS 16.0, *) else {
+            let error = NSError(domain: "MinisWeather", code: 1,
+                                userInfo: [NSLocalizedDescriptionKey: "Weather is not available on this iOS version."])
+            completion(nil, error)
+            return
+        }
         let location = CLLocation(latitude: lat, longitude: lng)
         let service = WeatherService.shared
 

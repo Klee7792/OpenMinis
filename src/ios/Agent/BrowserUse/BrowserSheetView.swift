@@ -40,7 +40,7 @@ struct BrowserSheetView: View {
     private var userInControl: Bool { isTakeoverActive && !actionInFlight }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(spacing: 0) {
                 VStack(spacing: 6) {
                     BrowserTabStrip(pool: pool, enabled: !agentDriving, onNewTab: openNewTab)
@@ -228,7 +228,7 @@ struct BrowserSheetView: View {
 
             Group {
                 if let url = manager.flatMap({ URL(string: $0.currentURL) }), url.scheme?.hasPrefix("http") == true {
-                    ShareLink(item: url) {
+                    CompatShareLink(item: url) {
                         Image(systemName: "square.and.arrow.up")
                             .frame(maxWidth: .infinity, minHeight: 32)
                     }
@@ -367,7 +367,7 @@ private struct BrowserFullscreenPage: View {
             }
         }
         .statusBarHidden(true)
-        .persistentSystemOverlays(.hidden)
+        .compatPersistentSystemOverlays(.hidden)
         .onDisappear {
             // The sheet is gone too (closed under the cover): the page is
             // offscreen again, so it gets its agent viewport back, as the
@@ -690,8 +690,8 @@ struct BrowserTakeoverControl: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Hand Back"))
         }
-        .background(overPage ? AnyShapeStyle(Color.black.opacity(0.5))
-                             : AnyShapeStyle(Color(UIColor.tertiarySystemFill)),
+        .background(overPage ? CompatAnyShapeStyle(Color.black.opacity(0.5))
+                             : CompatAnyShapeStyle(Color(UIColor.tertiarySystemFill)),
                     in: Capsule())
         .layoutPriority(1)
         .onAppear {
@@ -992,7 +992,7 @@ struct BrowserTabOverview: View {
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 14)]
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: 16) {
                     ForEach(pool.tabs) { tab in
@@ -1205,7 +1205,7 @@ struct BrowserDownloadPanelSheet: View {
     let onLocate: (String) -> Void
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Group {
                 let items = center.downloads(for: sessionId)
                     .sorted { $0.startedAt > $1.startedAt }
@@ -1254,7 +1254,7 @@ struct BrowserDownloadPanelSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .compatPresentationDetents([.medium, .large])
         // Viewing the panel clears the badge; records themselves persist
         // until the user clears them (rows / Clear Completed) — the floating
         // button hides only when the list is actually empty.

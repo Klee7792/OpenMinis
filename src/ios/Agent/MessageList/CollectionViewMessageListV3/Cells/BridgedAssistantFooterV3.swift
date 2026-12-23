@@ -124,7 +124,7 @@ struct BridgedAssistantFooterV3: View {
                 .sheet(isPresented: $showRetryLog) {
                     RetryLogSheet(key: retryLogKey)
                 }
-                .contextMenu {
+                .compatContextMenuWithPreview {
                     Button {
                         let text = message.blocks
                             .filter { if case .text = $0.kind { return true }; return false }

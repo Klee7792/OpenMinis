@@ -323,18 +323,25 @@ private struct ChatExportHeaderView: View {
     /// drawn instead.
     @MainActor private static let defaultSparkle: UIImage? = {
         let points = avatarSize * glyphScale
-        let renderer = ImageRenderer(content:
-            Image(systemName: "sparkles")
-                .font(.system(size: points, weight: .semibold))
-                .foregroundStyle(LinearGradient(
-                    colors: [Color(red: 0.72, green: 0.69, blue: 0.59),
-                             Color(red: 0.6, green: 0.6, blue: 0.55)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing))
-        )
-        renderer.scale = 3
-        renderer.isOpaque = false
-        return renderer.uiImage
+        if #available(iOS 16.0, *) {
+            let renderer = ImageRenderer(content:
+                Image(systemName: "sparkles")
+                    .font(.system(size: points, weight: .semibold))
+                    .foregroundStyle(LinearGradient(
+                        colors: [Color(red: 0.72, green: 0.69, blue: 0.59),
+                                 Color(red: 0.6, green: 0.6, blue: 0.55)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing))
+            )
+            renderer.scale = 3
+            renderer.isOpaque = false
+            return renderer.uiImage
+        }
+        // iOS 15: ImageRenderer is unavailable; tint the symbol with a flat
+        // colour close to the gradient's average instead.
+        let config = UIImage.SymbolConfiguration(pointSize: points, weight: .semibold)
+        return UIImage(systemName: "sparkles", withConfiguration: config)?
+            .withTintColor(UIColor(red: 0.66, green: 0.645, blue: 0.57, alpha: 1), renderingMode: .alwaysOriginal)
     }()
 
     /// "model · date" on one line when it fits; otherwise one part per line, so a
@@ -344,7 +351,7 @@ private struct ChatExportHeaderView: View {
     @ViewBuilder
     private var subtitleLine: some View {
         let font = UIFont.systemFont(ofSize: 13)
-        ViewThatFits(in: .horizontal) {
+        CompatViewThatFits(in: .horizontal) {
             ExportLabel(text: subtitle.joined(separator: " · "), font: font, color: .secondaryLabel, lines: 1)
                 .fixedSize()
             VStack(alignment: .leading, spacing: 0) {
@@ -415,6 +422,7 @@ private struct ExportLabel: UIViewRepresentable {
         label.numberOfLines = lines
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UILabel, context: Context) -> CGSize? {
         let width = proposal.width ?? .greatestFiniteMagnitude
         let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
@@ -515,7 +523,7 @@ final class ChatExportRenderer {
     }
 
     private func collectLineBreaks(in view: UIView, root: UIView, into breaks: inout [CGFloat]) {
-        if let tv = view as? UITextView, tv.textLayoutManager == nil {
+        if let tv = view as? UITextView, compatTextViewUsesTextKit1(tv) {
             let lm = tv.layoutManager
             let glyphs = lm.glyphRange(for: tv.textContainer)
             let inset = tv.textContainerInset.top
@@ -803,7 +811,7 @@ final class ChatExportRenderer {
         func isPrivate(_ v: UIView) -> Bool { NSStringFromClass(type(of: v)).hasPrefix("_") }
         func walk(_ v: UIView) {
             guard !v.isHidden, v.alpha > 0.01 else { return }
-            if let tv = v as? UITextView, tv.textLayoutManager == nil {
+            if let tv = v as? UITextView, compatTextViewUsesTextKit1(tv) {
                 textViews.append(tv)
                 for sub in tv.subviews where isPrivate(sub) && !sub.isHidden {
                     sub.isHidden = true

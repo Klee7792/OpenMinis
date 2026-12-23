@@ -92,7 +92,7 @@ extension AIChatView {
                 // if rows are still missing after the grace.
                 onFirstFillDue: { sid in armReopenDots(sid) }
             )
-            .onGeometryChange(for: CGFloat.self) { proxy in
+            .compatOnGeometryChange(for: CGFloat.self) { proxy in
                 proxy.frame(in: .global).minX
             } action: { minX in
                 messageListGlobalMinX = minX
@@ -230,7 +230,7 @@ extension AIChatView {
                 // layout and trips a precondition on the iOS 18 async renderer
                 // (ViewGraphGeometryObservers.needsUpdate SIGTRAP). The action
                 // also fires with the initial value, covering the old onAppear.
-                .onGeometryChange(for: CGFloat.self) { proxy in
+                .compatOnGeometryChange(for: CGFloat.self) { proxy in
                     proxy.size.height
                 } action: { newH in
                     floatingBarHeight = newH

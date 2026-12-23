@@ -80,7 +80,7 @@ struct RcloneAddServerView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 if connectedRemote == nil {
                     typeSection
@@ -295,8 +295,8 @@ struct RcloneAddServerView: View {
                     Text(isConnecting ? String(localized: "Connecting…")
                          : picksFolder ? String(localized: "Connect")
                                        : String(localized: "Connect & Save"))
-                        .foregroundStyle(isConnecting ? AnyShapeStyle(.secondary)
-                                                      : AnyShapeStyle(.tint))
+                        .foregroundStyle(isConnecting ? CompatAnyShapeStyle(.secondary)
+                                                      : CompatAnyShapeStyle(.tint))
                 } icon: {
                     if isConnecting {
                         ProgressView().frame(width: 21, height: 21)

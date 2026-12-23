@@ -51,7 +51,7 @@ struct CloudSyncSettingsV2View: View {
                     NavigationLink {
                         SyncMigrationDetailView()
                     } label: {
-                        LabeledContent("Status") {
+                        CompatLabeledContent("Status") {
                             // [T-i18n-runtime-keys] statusText holds the English key.
                             Text(AppLocalized(String.LocalizationValue(statusText))).foregroundStyle(.secondary)
                         }
@@ -68,7 +68,7 @@ struct CloudSyncSettingsV2View: View {
                         deviceNameDraft = deviceName
                         showDeviceNameEditor = true
                     } label: {
-                        LabeledContent("Name") {
+                        CompatLabeledContent("Name") {
                             HStack(spacing: 6) {
                                 Text(deviceName).foregroundStyle(.secondary)
                                 Image(systemName: "chevron.right").font(.caption2).foregroundStyle(.tertiary)

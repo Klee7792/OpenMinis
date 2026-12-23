@@ -203,7 +203,12 @@ final class VideoAttachment: NSTextAttachment {
 
             var thumb: UIImage?
             do {
-                let (cgImage, _) = try await generator.image(at: .zero)
+                let cgImage: CGImage
+                if #available(iOS 16.0, *) {
+                    cgImage = try await generator.image(at: .zero).image
+                } else {
+                    cgImage = try generator.copyCGImage(at: .zero, actualTime: nil)
+                }
                 thumb = UIImage(cgImage: cgImage)
             } catch {
                 // Fallback: no thumbnail

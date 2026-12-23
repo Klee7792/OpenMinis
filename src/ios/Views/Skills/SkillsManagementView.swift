@@ -289,7 +289,7 @@ private struct ImportSkillSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Picker("Import Method", selection: $importMode) {
                     ForEach(ImportMode.allCases, id: \.self) { mode in
@@ -644,10 +644,10 @@ private struct SkillDetailView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    LabeledContent("Version", value: skill.version)
+                    CompatLabeledContent("Version", value: skill.version)
                     // [FEAT-261107-01] What the model is told besides the name.
                     if !skill.triggers.isEmpty {
-                        LabeledContent(AppLocalized("Triggers")) {
+                        CompatLabeledContent(AppLocalized("Triggers")) {
                             Text(skill.triggers.joined(separator: ", "))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -656,12 +656,12 @@ private struct SkillDetailView: View {
                     }
                     SkillPromptLengthNote(description: skill.description, triggers: skill.triggers, explains: true)
                     if let modDate = latestFileModDate {
-                        LabeledContent("Last Modified") {
+                        CompatLabeledContent("Last Modified") {
                             Text(Self.relativeTime(modDate))
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    LabeledContent("Source") {
+                    CompatLabeledContent("Source") {
                         switch skill.importSource {
                         case .url(let url):
                             if showSourceURLCopied {
@@ -691,7 +691,7 @@ private struct SkillDetailView: View {
                             withAnimation { showSourceURLCopied = false }
                         }
                     })
-                    LabeledContent(AppLocalized("Usage")) {
+                    CompatLabeledContent(AppLocalized("Usage")) {
                         let freq = store.usageFrequency(for: skill.id)
                         Text(usageFrequencyLabel(freq))
                             .foregroundStyle(usageFrequencyColor(freq))
@@ -1087,7 +1087,7 @@ struct MinisSkillsBrowserView: View {
     @StateObject private var coordinator = SkillBrowserCoordinator()
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             ZStack {
                 SkillBrowserWebView(coordinator: coordinator)
                     .ignoresSafeArea(edges: .bottom)

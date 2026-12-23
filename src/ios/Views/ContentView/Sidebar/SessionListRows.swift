@@ -82,7 +82,7 @@ struct SessionStackRow: View {
         .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
         // Entry D: long-press then move drags the session id; the system
         // arbitrates against .contextMenu on the same press.
-        .draggable(session.id)
+        .compatDraggable(session.id)
         .overlay {
             if isRegeneratingTitle {
                 ZStack {
@@ -156,7 +156,7 @@ struct SessionSplitRow: View {
         )
         .equatable()
         .background { FolderDropZone(role: dropRole) }  // [FIX-261103-10]
-        .draggable(session.id)
+        .compatDraggable(session.id)
         .overlay {
             if isRegeneratingTitle {
                 ZStack {
@@ -270,7 +270,7 @@ struct SessionRowFill: View {
 
     var body: some View {
         if inFolder {
-            UnevenRoundedRectangle(
+            CompatUnevenRoundedRectangle(
                 topLeadingRadius: 0,
                 bottomLeadingRadius: isLastInFolder ? 16 : 0,
                 bottomTrailingRadius: isLastInFolder ? 16 : 0,

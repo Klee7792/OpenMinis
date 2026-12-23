@@ -118,7 +118,7 @@ struct ProviderInstanceDetailView: View {
             }
         }
         .sheet(isPresented: $showManualTokenInput) {
-            NavigationStack {
+            CompatNavigationStack {
                 Form {
                     Section {
                         SecureField("Bearer token", text: $manualTokenInputText)
@@ -163,7 +163,7 @@ struct ProviderInstanceDetailView: View {
                     }
                 }
             }
-            .presentationDetents([.medium])
+            .compatPresentationDetents([.medium])
         }
         .alert("Delete Provider", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
@@ -484,11 +484,11 @@ struct ProviderInstanceDetailView: View {
                 let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(label).json")
                 let _ = try? json.write(to: tempURL, atomically: true, encoding: .utf8)
                 ProviderShareSheet(url: tempURL)
-                    .presentationDetents([.medium])
+                    .compatPresentationDetents([.medium])
             } else {
                 Text("Failed to export provider configuration.")
                     .foregroundStyle(.secondary)
-                    .presentationDetents([.medium])
+                    .compatPresentationDetents([.medium])
             }
         }
     }
@@ -1372,7 +1372,7 @@ struct AddCustomModelSheet: View {
     /// hint and an optional listen-first Quick Test. Saving goes through the
     /// same `addModel()` with the same entry shape.
     private var voiceBody: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     TextField(CustomVoiceEntryPolicy.placeholder(for: voiceVendor)
@@ -1436,7 +1436,7 @@ struct AddCustomModelSheet: View {
             .sheet(item: $auditionEntry) { entry in
                 ModelQuickTestSheet(entry: entry)
                     .id(entry.id)
-                    .presentationDetents([.medium, .large])
+                    .compatPresentationDetents([.medium, .large])
             }
         }
     }
@@ -1466,7 +1466,7 @@ struct AddCustomModelSheet: View {
     }
 
     private var modelBody: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section {
                     TextField("Model ID (e.g. claude-3-opus-latest)", text: $modelId)
@@ -1673,7 +1673,7 @@ struct ModelEntryDetailSheet: View {
     @State private var showResetAlert: Bool = false
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             List {
                 Section("Identity") {
                     HStack {
@@ -1865,7 +1865,7 @@ struct ModelEntryDetailSheet: View {
             // views activates constraints across hierarchies. `.immediately`
             // hides the keyboard outright on the first scroll, so it is never
             // left minimized for that path to resurrect.
-            .scrollDismissesKeyboard(.immediately)
+            .compatScrollDismissesKeyboard(.immediately)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") {
@@ -1889,8 +1889,8 @@ struct ModelEntryDetailSheet: View {
                 // pin a stale TestSession.
                 ModelQuickTestSheet(entry: entry)
                     .id(entry.id)
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
+                    .compatPresentationDetents([.medium, .large])
+                    .compatPresentationDragIndicator(.visible)
             }
             .alert(
                 AppLocalized("Force Enable Thinking"),

@@ -43,8 +43,19 @@ struct NavBarCenteredTitle<Content: View>: View {
     @State private var barOffset: CGFloat = 0
 
     var body: some View {
-        BarCentreLayout(barOffset: barOffset) {
-            content
+        Group {
+            if #available(iOS 16.0, *) {
+                BarCentreLayout(barOffset: barOffset) {
+                    content
+                }
+            } else {
+                // iOS 15 has no Layout protocol: centre in the space UIKit gives.
+                HStack(spacing: 0) {
+                    Spacer(minLength: 0)
+                    content
+                    Spacer(minLength: 0)
+                }
+            }
         }
         .background {
             NavBarCentreProbe { delta in
@@ -62,6 +73,7 @@ struct NavBarCenteredTitle<Content: View>: View {
 /// changes the item's ideal size, UIKit moves the item, the probe reports a
 /// new offset, and the bar never settles (seen on device as a hung main
 /// thread after popping back to the list).
+@available(iOS 16.0, *)
 private struct BarCentreLayout: Layout {
     var barOffset: CGFloat
 

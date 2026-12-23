@@ -516,7 +516,7 @@ struct SessionRow: View, Equatable {
                     // before the last message, the two sharing the line, so
                     // the title above keeps the whole first line. (The
                     // section is off while searching: no tag by a snippet.)
-                    TitleTagLayout(spacing: 6, minWidths: [UnreadSourceLabel.minWidth, fontSettings.scaledApp(14) * 3]) {
+                    CompatTitleTagLayout(spacing: 6, minWidths: [UnreadSourceLabel.minWidth, fontSettings.scaledApp(14) * 3]) {
                         if let unreadSource, let label = UnreadSourceLabel(source: unreadSource) {
                             label
                         }

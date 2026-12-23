@@ -212,7 +212,7 @@ struct FileBrowserView: View {
         .sheet(item: $moveOrCopyItem) { item in
             let minisPath = viewModel.rootPath.appendingPathComponent("var/minis")
             let initial = FileManager.default.fileExists(atPath: minisPath.path) ? minisPath : nil
-            NavigationStack {
+            CompatNavigationStack {
                 DirectoryPickerView(
                     rootPath: viewModel.rootPath,
                     rootLabel: viewModel.rootLabel,
@@ -411,7 +411,7 @@ private struct FilePreviewSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             content
                 .navigationTitle(item.name)
                 .navigationBarTitleDisplayMode(.inline)
@@ -857,7 +857,7 @@ struct FileItemRow<Actions: View>: View {
                 .lineLimit(1)
             }
             // The separator starts under the name, not under the icon.
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            .compatAlignmentGuideListRowSeparatorLeading { $0[.leading] }
 
             Spacer(minLength: 8)
 
@@ -870,7 +870,7 @@ struct FileItemRow<Actions: View>: View {
                     Menu { actions() } label: {
                         roundButtonLabel("ellipsis")
                     }
-                    .menuStyle(.button)
+                    .compatMenuStyleButton()
                     .buttonStyle(.borderless)
                     .accessibilityLabel(AppLocalized("More"))
 
@@ -1889,7 +1889,7 @@ private struct DirectoryPickerView: View {
 }
 
 #Preview {
-    NavigationStack {
+    CompatNavigationStack {
         FileBrowserView()
     }
 }
@@ -2046,7 +2046,7 @@ struct PathBreadcrumbBar: View {
             // name (a session's UUID folder, a long mount name) drew at full
             // width and spilled over its neighbours. CappedWidth gives the
             // Text a real width, so the middle truncation happens.
-            CappedWidth(maxWidth: Self.maxComponentWidth - 20) {
+            CompatCappedWidth(maxWidth: Self.maxComponentWidth - 20) {
                 Text(components[index])
                     .font(.subheadline.weight(current ? .semibold : .regular))
                     .lineLimit(1)
@@ -2095,7 +2095,7 @@ struct PathBreadcrumbBar: View {
                 .frame(minWidth: Self.minHitSize, minHeight: Self.minHitSize)
                 .contentShape(Rectangle())
         }
-        .menuStyle(.button)
+        .compatMenuStyleButton()
         .buttonStyle(.plain)
         .accessibilityLabel(AppLocalized("More"))
     }
@@ -2113,6 +2113,7 @@ struct PathBreadcrumbBar: View {
 /// Lays its one child out at its natural width, but never wider than
 /// `maxWidth` - also where the parent proposes no width at all (a horizontal
 /// ScrollView), which `.frame(maxWidth:)` cannot do. [T-path-capsule-long-name]
+@available(iOS 16.0, *)
 struct CappedWidth: Layout {
     let maxWidth: CGFloat
 
@@ -2125,6 +2126,27 @@ struct CappedWidth: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+    }
+}
+
+
+/// iOS 15 fallback for `CappedWidth`: plain frame cap.
+private struct CompatCappedWidth<Content: View>: View {
+    let maxWidth: CGFloat
+    let content: Content
+
+    init(maxWidth: CGFloat, @ViewBuilder content: () -> Content) {
+        self.maxWidth = maxWidth
+        self.content = content()
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            CappedWidth(maxWidth: maxWidth) { content }
+        } else {
+            content.frame(maxWidth: maxWidth, alignment: .leading)
+        }
     }
 }
 

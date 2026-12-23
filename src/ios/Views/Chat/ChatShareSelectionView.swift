@@ -111,7 +111,7 @@ struct ChatShareSelectionView: View {
 
     var body: some View {
         let messages = byId
-        NavigationStack {
+        CompatNavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
@@ -563,7 +563,7 @@ private struct ChatSharePreviewSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(spacing: 0) {
                 ZStack {
                     if let result = rendered[key] {
@@ -613,7 +613,7 @@ private struct ChatSharePreviewSheet: View {
                     // anything is rendered: removing it under a presented share sheet traps
                     // in SwiftUI when the sheet re-anchors.
                     if let target = ChatShareLinkTarget.resolve(current: rendered[key]?.url, last: lastShareURL) {
-                        ShareLink(item: target.url) { Image(systemName: "square.and.arrow.up") }
+                        CompatShareLink(item: target.url) { Image(systemName: "square.and.arrow.up") }
                             .disabled(!target.enabled)
                     }
                 }

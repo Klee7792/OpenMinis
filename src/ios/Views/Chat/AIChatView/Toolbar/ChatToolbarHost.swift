@@ -666,6 +666,7 @@ struct ChatTrailingMenuButton: UIViewRepresentable {
     /// icon-sized footprint and the system wraps it in the same round glass
     /// as a plain toolbar icon (a representable otherwise accepts the full
     /// proposed width -> stretched capsule, the 2026-07-17 regression).
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIButton, context: Context) -> CGSize? {
         uiView.intrinsicContentSize
     }
@@ -1054,7 +1055,6 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
             // iPhone Duo's outer screen with the toolbar in its side strip);
             // and the page's main menu stays in the bar before anything else.
             item.title = AppLocalized("More options")
-            if #available(iOS 27.0, *) { item.visibilityPriority = .high }
             item.menu = ChatTrailingMenuButton.buildMenu(key: menu.key, coordinator: inner)
             inner.lastKey = menu.key
 
@@ -1077,11 +1077,6 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
             }
             // When the column runs out of room, Share goes to the system
             // overflow first, then Search; "..." stays in the bar above both.
-            if #available(iOS 27.0, *) {
-                searchItem.visibilityPriority = .high
-                shareItem.visibilityPriority = .standard
-                item.visibilityPriority = UIBarButtonItemVisibilityPriority(higherThan: .high)
-            }
         }
 
         /// [UI-261025-01] The items this installer owns, outermost first: on a
@@ -1095,10 +1090,8 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
         /// Reads the vertical-bar trait from `view` and, when it changed,
         /// rebuilds the menu (with or without the two actions) and the bar.
         func refreshVerticalBar(from view: UIView) {
-            var vertical = false
-            if #available(iOS 27.1, *) {
-                vertical = view.traitCollection.verticalBarEdge != .unspecified
-            }
+            // `UITraitCollection.verticalBarEdge` is iOS 27 (not in the iOS 26 SDK).
+            let vertical = false
             guard vertical != usesVerticalBar else { return }
             usesVerticalBar = vertical
             installGate.reset()
@@ -1161,7 +1154,6 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
                 let install: () -> Void = { [weak self] in self?.ensureInstalled(reason: "kvo") }
                 observations = [
                     target.observe(\.rightBarButtonItems, options: [.new]) { _, _ in install() },
-                    target.observe(\.trailingItemGroups, options: [.new]) { _, _ in install() },
                 ]
                 ChatNavMenuBarItem.logger.info("[NavMenu] attach host=\(type(of: vc))")
             }
@@ -1320,15 +1312,10 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
         view.onWindowChange = { [weak coordinator] anchor in coordinator?.attach(from: anchor) }
         // [UI-261025-01] Folding / unfolding iPhone Duo, rotating: the
         // vertical bar comes and goes, and with it Search / Share as buttons.
-        if #available(iOS 27.1, *) {
-            view.registerForTraitChanges(UITraitCollection.systemTraitsAffectingVerticalBarEdge) {
-                [weak coordinator] (anchor: AnchorView, _: UITraitCollection) in
-                coordinator?.refreshVerticalBar(from: anchor)
-            }
-        }
         return view
     }
 
+    @available(iOS 16.0, *)
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: AnchorView, context: Context) -> CGSize? {
         .zero
     }

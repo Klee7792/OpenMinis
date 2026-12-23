@@ -332,7 +332,7 @@ private struct EnvVarFormSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     TextField("NAME", text: Binding(
@@ -360,7 +360,7 @@ private struct EnvVarFormSheet: View {
                         // note) can span lines; a single-line field would
                         // flatten it on save.
                         TextField("Value", text: $value, axis: .vertical)
-                            .lineLimit(1...8)
+                            .compatLineLimit(1...8)
                             .monospacedInput(value)
                             .autocorrectionDisabled()
                             .focused($focusedField, equals: .value)
@@ -416,7 +416,7 @@ private struct EnvVarFormSheet: View {
                         TextEditor(text: $note)
                             .frame(minHeight: 80)
                             .focused($focusedField, equals: .note)
-                            .scrollContentBackground(.hidden)
+                            .compatScrollContentBackground(.hidden)
                     }
                 }
 
@@ -462,7 +462,7 @@ private struct EnvVarFormSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .compatPresentationDetents([.medium, .large])
         .alert(
             AppLocalized("Delete this variable?"),
             isPresented: $showingDeleteConfirm
@@ -622,7 +622,7 @@ private struct EnvVarExportSheet: View {
     }
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             Form {
                 Section {
                     Picker(AppLocalized("Format", comment: "Env var export mode picker"), selection: $mode) {

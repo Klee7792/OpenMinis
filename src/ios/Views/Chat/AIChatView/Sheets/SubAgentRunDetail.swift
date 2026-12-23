@@ -278,7 +278,7 @@ struct SubAgentStatChips: View {
     let budgetMinutes: Int?
 
     var body: some View {
-        ChipFlow(spacing: 6) {
+        CompatChipFlow {
             if digest.total > 0 {
                 chip("wrench.and.screwdriver",
                      String(format: AppLocalized("%lld tool calls"), digest.total))
@@ -331,7 +331,28 @@ struct SubAgentStatChips: View {
     }
 }
 
+/// iOS 15 fallback for `ChipFlow`: horizontal scrolling row of chips.
+private struct CompatChipFlow<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    @ViewBuilder
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            CompatChipFlow { content }
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) { content }
+            }
+        }
+    }
+}
+
 /// Leading-aligned wrapping row.
+@available(iOS 16.0, *)
 private struct ChipFlow: Layout {
     var spacing: CGFloat = 6
 
@@ -434,7 +455,7 @@ struct SubAgentToolTimelineCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 let split = digest.byTool
                 if split.count > 1 {
-                    ChipFlow(spacing: 6) {
+                    CompatChipFlow {
                         ForEach(Array(split.enumerated()), id: \.offset) { _, entry in
                             HStack(spacing: 4) {
                                 Image(systemName: HelperAccent.symbol(forTool: entry.tool))
@@ -533,7 +554,7 @@ struct SubAgentActionsCard: View {
                     HStack(alignment: .bottom, spacing: 8) {
                         TextField(AppLocalized("Send a course correction…"), text: $draft, axis: .vertical)
                             .font(.system(size: 13))
-                            .lineLimit(1...4)
+                            .compatLineLimit(1...4)
                             .focused($focused)
                             .padding(.horizontal, 10).padding(.vertical, 7)
                             .background(RoundedRectangle(cornerRadius: 8).fill(Color(UIColor.tertiarySystemFill)))

@@ -44,7 +44,10 @@ extension ContentView {
             Section {
                 ForEach(entry.ids, id: \.self) { sessionId in
                     if let session = byId["\(entry.deviceId):\(sessionId)"] {
-                        NavigationLink(value: "remote:\(entry.deviceId):\(session.id)") {
+                        let remoteId = "remote:\(entry.deviceId):\(session.id)"
+                        compatValueNavigationLink(value: remoteId) {
+                            stackSessionDestination(remoteId)
+                        } label: {
                             RemoteSessionRow(session: session)
                         }
                         .listRowInsets(EdgeInsets())

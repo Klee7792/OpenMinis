@@ -453,7 +453,7 @@ private struct UserAskPendingCard: View {
                     if abs(h - questionFullHeight) > 0.5 { questionFullHeight = h }
                 }
                 .padding(q.type == .confirm ? 8 : 0)
-                .background(q.type == .confirm ? AnyShapeStyle(UserAskTint.confirmFill) : AnyShapeStyle(Color.clear),
+                .background(q.type == .confirm ? CompatAnyShapeStyle(UserAskTint.confirmFill) : CompatAnyShapeStyle(Color.clear),
                             in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .textSelection(.enabled)
                 .padding(.bottom, 6)
@@ -673,7 +673,7 @@ private struct UserAskPendingCard: View {
             // A long locale at a large font falls back to the pair on its own
             // right-aligned row with Previous below on the left, then to a stack.
             let showsPrevious = PendingAsk.showsPrevious(at: index)
-            ViewThatFits(in: .horizontal) {
+            CompatViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     if showsPrevious {
                         previousButton(fill: false)
@@ -1110,7 +1110,7 @@ private struct UserAskInputSheet: View {
     @State private var savedVoiceExpanded: Bool?
 
     var body: some View {
-        NavigationStack {
+        CompatNavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 Text(question)
                     .font(.system(size: t.resolvedDetail))
@@ -1125,7 +1125,7 @@ private struct UserAskInputSheet: View {
                 // lines, then scrolls. One hairline frame: a TextEditor in a
                 // filled box read as a thick double frame in dark mode.
                 TextField("", text: $text, axis: .vertical)
-                    .lineLimit(3...8)
+                    .compatLineLimit(3...8)
                     .font(.system(size: t.question))
                     .focused($focused)
                     .padding(.horizontal, 12)

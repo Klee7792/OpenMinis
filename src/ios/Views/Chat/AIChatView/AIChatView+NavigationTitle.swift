@@ -541,7 +541,7 @@ extension AIChatView {
                     showThinkingLevelSheet = false
                 }
             )
-            .presentationDetents([.medium])
+            .compatPresentationDetents([.medium])
         }
     }
 
@@ -608,6 +608,7 @@ extension AIChatView {
 /// So bounds at the ideal width are not a real gap. The title is centred in the
 /// last gap UIKit really gave, measured from the host's leading edge, which
 /// stays on the container's.
+@available(iOS 16.0, *)
 private struct ChatNavGapCentredLayout: Layout {
     struct Cache {
         var gapWidth: CGFloat?

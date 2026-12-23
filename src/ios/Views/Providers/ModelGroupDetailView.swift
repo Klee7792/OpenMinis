@@ -84,15 +84,10 @@ struct ModelGroupDetailView: View {
         .navigationTitle(group?.name ?? "Group")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .secondaryAction) {
-                if let group {
-                    Button {
-                        Pasteboard.string = "group:\(group.id)"
-                        MinisToast.show(AppLocalized("Copied: \(group.name)"))
-                    } label: {
-                        Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
-                    }
-                }
+            if #available(iOS 16.0, *) {
+                groupToolbarItem(placement: .secondaryAction)
+            } else {
+                groupToolbarItem(placement: .automatic)
             }
         }
         .alert("Delete Group", isPresented: $showDeleteConfirm) {
@@ -103,6 +98,20 @@ struct ModelGroupDetailView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will delete the group. Model entries and provider instances are not affected.")
+        }
+    }
+
+    @ToolbarContentBuilder
+    private func groupToolbarItem(placement: ToolbarItemPlacement) -> some ToolbarContent {
+        ToolbarItem(placement: placement) {
+            if let group {
+                Button {
+                    Pasteboard.string = "group:\(group.id)"
+                    MinisToast.show(AppLocalized("Copied: \(group.name)"))
+                } label: {
+                    Label(AppLocalized("Copy Shortcut Model ID"), systemImage: "link")
+                }
+            }
         }
     }
 
@@ -357,17 +366,17 @@ struct ModelGroupDetailView: View {
         // keyboard drag and the sheet's drag-to-dismiss can share one gesture —
         // the iPadOS 27 abort described at ModelEntryDetailSheet
         // (ProviderInstanceDetailView.swift).
-        .scrollDismissesKeyboard(.immediately)
+        .compatScrollDismissesKeyboard(.immediately)
         .environment(\.editMode, $editMode)
         .sheet(isPresented: $showAddModels) {
-            NavigationStack {
+            CompatNavigationStack {
                 UnifiedModelPicker(config: addModelsConfig())
             }
         }
         .sheet(item: $quotaDetailProviderId) { target in
             QuotaDetailSheet(instanceId: target.id)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
+                .compatPresentationDetents([.medium, .large])
+                .compatPresentationDragIndicator(.visible)
         }
     }
 
