@@ -359,7 +359,7 @@ private struct EnvVarFormSheet: View {
                         // [T-shortcut-envvar] Shortcut-stored text (an SMS, a
                         // note) can span lines; a single-line field would
                         // flatten it on save.
-                        TextField("Value", text: $value, axis: .vertical)
+                        compatTextField("Value", text: $value, axis: .vertical)
                             .compatLineLimit(1...8)
                             .monospacedInput(value)
                             .autocorrectionDisabled()

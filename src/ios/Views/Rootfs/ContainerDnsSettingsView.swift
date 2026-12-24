@@ -47,7 +47,7 @@ struct ContainerNetworkSection: View {
                 }
             }
             if mode == .custom {
-                TextField("One IPv4 or IPv6 address per line", text: $draft, axis: .vertical)
+                compatTextField("One IPv4 or IPv6 address per line", text: $draft, axis: .vertical)
                     .compatLineLimit(2...6)
                     .font(.system(.body, design: .monospaced))
                     .textInputAutocapitalization(.never)

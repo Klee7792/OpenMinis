@@ -71,10 +71,11 @@ struct CompatPresentationDetent: Hashable {
         case large
         case fraction(CGFloat)
         case height(CGFloat)
-        case fixed(CGFloat)
     }
 
     let kind: Kind
+
+    private init(kind: Kind) { self.kind = kind }
 
     static let medium = CompatPresentationDetent(kind: .medium)
     static let large = CompatPresentationDetent(kind: .large)
@@ -87,10 +88,6 @@ struct CompatPresentationDetent: Hashable {
         CompatPresentationDetent(kind: .height(value))
     }
 
-    static func fixed(_ value: CGFloat) -> CompatPresentationDetent {
-        CompatPresentationDetent(kind: .fixed(value))
-    }
-
     @available(iOS 16.0, *)
     var native: PresentationDetent {
         switch kind {
@@ -98,7 +95,6 @@ struct CompatPresentationDetent: Hashable {
         case .large: return .large
         case .fraction(let v): return .fraction(v)
         case .height(let v): return .height(v)
-        case .fixed(let v): return .fixed(v)
         }
     }
 
@@ -311,22 +307,32 @@ struct CompatPathNavigationStack<Element: Hashable & Codable, Root: View, Destin
     @ViewBuilder
     var body: some View {
         if #available(iOS 16.0, *) {
-            SwiftUI.NavigationStack(path: nativeBinding) {
-                root.navigationDestination(for: Element.self, destination: destination)
-            }
+            nativeStack
         } else {
-            NavigationView {
-                root
-                    .background(
-                        CompatLegacyPathLinkHost(path: $path, destination: destination)
-                            .frame(width: 0, height: 0)
-                            .hidden()
-                    )
-            }
-            .navigationViewStyle(StackNavigationViewStyle())
+            legacyStack
         }
     }
 
+    @available(iOS 16.0, *)
+    private var nativeStack: some View {
+        SwiftUI.NavigationStack(path: nativeBinding) {
+            root.navigationDestination(for: Element.self, destination: destination)
+        }
+    }
+
+    private var legacyStack: some View {
+        NavigationView {
+            root
+                .background(
+                    CompatLegacyPathLinkHost(path: $path, destination: destination)
+                        .frame(width: 0, height: 0)
+                        .hidden()
+                )
+        }
+        .navigationViewStyle(StackNavigationViewStyle())
+    }
+
+    @available(iOS 16.0, *)
     private var nativeBinding: Binding<SwiftUI.NavigationPath> {
         Binding(
             get: {
@@ -340,6 +346,7 @@ struct CompatPathNavigationStack<Element: Hashable & Codable, Root: View, Destin
         )
     }
 
+    @available(iOS 16.0, *)
     private static func elements(from navigationPath: SwiftUI.NavigationPath) -> [Element] {
         guard let codable = navigationPath.codable,
               let data = try? JSONEncoder().encode(codable),
@@ -428,7 +435,7 @@ struct CompatHostingConfiguration<Content: View>: UIContentConfiguration {
         if #available(iOS 16.0, *) {
             let native = UIHostingConfiguration { contentBuilder() }
                 .minSize(width: minWidth, height: minHeight)
-                .margins(marginEdges, marginLength)
+                .margins(marginEdges, marginLength ?? 0)
             return native.makeContentView()
         }
         return CompatHostingContentView(configuration: self)
@@ -893,15 +900,6 @@ extension View {
     }
 
     @ViewBuilder
-    func compatNavigationSplitViewColumnWidth(min: CGFloat? = nil, ideal: CGFloat? = nil, max: CGFloat? = nil) -> some View {
-        if #available(iOS 16.0, *) {
-            self.navigationSplitViewColumnWidth(min: min, ideal: ideal, max: max)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
     func compatAccessibilityActions<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         if #available(iOS 16.0, *) {
             self.accessibilityActions(content)
@@ -939,4 +937,27 @@ func compatTextViewUsesTextKit1(_ tv: UITextView) -> Bool {
         return tv.textLayoutManager == nil
     }
     return true
+}
+
+// MARK: - TextField(axis:) (iOS 16+)
+
+/// Multi-line `TextField(_:text:axis:)` is iOS 16+. On iOS 15 this falls back
+/// to a single-line `TextField` (the text still edits normally).
+@ViewBuilder
+@_disfavoredOverload
+func compatTextField<S: StringProtocol>(_ title: S, text: Binding<String>, axis: Axis) -> some View {
+    if #available(iOS 16.0, *) {
+        TextField(title, text: text, axis: axis)
+    } else {
+        TextField(title, text: text)
+    }
+}
+
+@ViewBuilder
+func compatTextField(_ title: LocalizedStringKey, text: Binding<String>, axis: Axis) -> some View {
+    if #available(iOS 16.0, *) {
+        TextField(title, text: text, axis: axis)
+    } else {
+        TextField(title, text: text)
+    }
 }

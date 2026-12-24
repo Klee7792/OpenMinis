@@ -233,11 +233,20 @@ struct ChatToolbarHost<Title: View, Trailing: View>: View, Equatable {
             .allowsHitTesting(false)
             .toolbar {
                 ToolbarItem(placement: .principal) { title() }
-                if showsTrailing {
-                    if trailingCollapsed {
-                        ChatCollapsedTrailingItem(content: trailing)
-                    } else {
-                        ToolbarItem(placement: .topBarTrailing) { trailing() }
+                // Conditional toolbar content (`if` in `.toolbar`) needs iOS 16+;
+                // keep one trailing item and branch inside its ViewBuilder.
+                ToolbarItem(placement: .topBarTrailing) {
+                    if showsTrailing {
+                        if trailingCollapsed {
+                            trailing()
+                                .frame(width: 0, height: 0)
+                                .opacity(0)
+                                .disabled(true)
+                                .allowsHitTesting(false)
+                                .accessibilityHidden(true)
+                        } else {
+                            trailing()
+                        }
                     }
                 }
             }
@@ -253,12 +262,9 @@ struct ChatCollapsedTrailingItem<Content: View>: ToolbarContent {
     let content: () -> Content
 
     var body: some ToolbarContent {
-        if #available(iOS 26.0, *) {
-            ToolbarItem(placement: .topBarTrailing) { collapsed }
-                .sharedBackgroundVisibility(.hidden)
-        } else {
-            ToolbarItem(placement: .topBarTrailing) { collapsed }
-        }
+        // `if` in ToolbarContent needs buildIf (iOS 16+); the iOS 26
+        // sharedBackgroundVisibility tweak is dropped on the iOS 15 build.
+        ToolbarItem(placement: .topBarTrailing) { collapsed }
     }
 
     private var collapsed: some View {

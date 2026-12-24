@@ -84,11 +84,7 @@ struct ModelGroupDetailView: View {
         .navigationTitle(group?.name ?? "Group")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if #available(iOS 16.0, *) {
-                groupToolbarItem(placement: .secondaryAction)
-            } else {
-                groupToolbarItem(placement: .automatic)
-            }
+            groupToolbarItem(placement: copyGroupPlacement)
         }
         .alert("Delete Group", isPresented: $showDeleteConfirm) {
             Button("Delete", role: .destructive) {
@@ -99,6 +95,11 @@ struct ModelGroupDetailView: View {
         } message: {
             Text("This will delete the group. Model entries and provider instances are not affected.")
         }
+    }
+
+    private var copyGroupPlacement: ToolbarItemPlacement {
+        if #available(iOS 16.0, *) { return .secondaryAction }
+        return .automatic
     }
 
     @ToolbarContentBuilder
@@ -292,7 +293,7 @@ struct ModelGroupDetailView: View {
                                 ?? levels.first
                                 ?? current
                         },
-                        set: { level in
+                        set: { (level: ThinkingLevel) in
                             var updated = group
                             updated.defaultThinkingLevel = min(level, maxLevel)
                             store.updateGroup(updated)

@@ -690,8 +690,8 @@ struct BrowserTakeoverControl: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Hand Back"))
         }
-        .background(overPage ? CompatAnyShapeStyle(Color.black.opacity(0.5))
-                             : CompatAnyShapeStyle(Color(UIColor.tertiarySystemFill)),
+        .background(overPage ? Color.black.opacity(0.5)
+                             : Color(UIColor.tertiarySystemFill),
                     in: Capsule())
         .layoutPriority(1)
         .onAppear {

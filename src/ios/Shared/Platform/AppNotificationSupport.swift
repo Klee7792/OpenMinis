@@ -12,6 +12,12 @@ import Foundation
 import UIKit
 import UserNotifications
 
+extension Notification.Name {
+    /// Posted to ask the app to open a session (deep link / scheduled task
+    /// notification tap). Used to live in Agent/Intents/OpenSessionIntent.swift.
+    static let openSessionFromIntent = Notification.Name("openSessionFromIntent")
+}
+
 /// Helper for posting local notifications for background/scheduled tasks.
 /// Tapping the notification opens the associated session.
 enum ShortcutNotification {

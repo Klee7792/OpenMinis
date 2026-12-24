@@ -131,7 +131,7 @@ struct BrowserManagementView: View {
                     }
                 }
             }
-            TextField("Enter custom user agent...", text: $customUA, axis: .vertical)
+            compatTextField("Enter custom user agent...", text: $customUA, axis: .vertical)
                 .font(.system(size: 11, design: .monospaced))
                 .foregroundStyle(.secondary)
                 .compatLineLimit(2...4)

@@ -167,21 +167,33 @@ struct TranscriptHeightKey: PreferenceKey {
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
-/// iOS 15 fallback for `FlowLayout`: horizontal scrolling row of chips.
+/// `FlowLayout` wrapper: native wrapping layout on iOS 16+, a horizontal
+/// scrolling row on iOS 15 (`Layout` protocol needs iOS 16).
 private struct CompatAttachmentFlow<Content: View>: View {
+    var hSpacing: CGFloat = 8
+    var vSpacing: CGFloat = 8
+    var alignment: HorizontalAlignment = .leading
     let content: Content
 
-    init(@ViewBuilder content: () -> Content) {
+    init(hSpacing: CGFloat = 8,
+         vSpacing: CGFloat = 8,
+         alignment: HorizontalAlignment = .leading,
+         @ViewBuilder content: () -> Content) {
+        self.hSpacing = hSpacing
+        self.vSpacing = vSpacing
+        self.alignment = alignment
         self.content = content()
     }
 
     @ViewBuilder
     var body: some View {
         if #available(iOS 16.0, *) {
-            CompatAttachmentFlow { content }
+            FlowLayout(hSpacing: hSpacing, vSpacing: vSpacing, alignment: alignment) {
+                content
+            }
         } else {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) { content }
+                HStack(spacing: hSpacing) { content }
             }
         }
     }
@@ -202,7 +214,7 @@ struct InputAttachmentGridView: View {
     @State private var previewTarget: AttachmentPreviewTarget?
 
     var body: some View {
-        FlowLayout(hSpacing: 8, vSpacing: 8) {
+        CompatAttachmentFlow(hSpacing: 8, vSpacing: 8) {
             ForEach(attachments) { attachment in
                 AttachmentChip(attachment: attachment, onRemove: {
                     onRemove(attachment)
@@ -807,7 +819,7 @@ struct UserAttachmentList: View {
     }
 
     var body: some View {
-        FlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
+        CompatAttachmentFlow(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
             ForEach(attachments) { meta in
                 if meta.isImage {
                     AsyncImageTile(meta: meta, tileSize: tileSize) {
@@ -993,7 +1005,7 @@ struct QueuedAttachmentPreview: View {
     private let tileSize: CGFloat = UserAttachmentTileMetrics.tile
 
     var body: some View {
-        FlowLayout(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
+        CompatAttachmentFlow(hSpacing: UserAttachmentTileMetrics.gap, vSpacing: UserAttachmentTileMetrics.gap, alignment: .trailing) {
             ForEach(attachments) { attachment in
                 switch attachment.kind {
                 case .image:

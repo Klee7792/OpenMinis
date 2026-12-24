@@ -213,8 +213,8 @@ struct LogManagementView: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
             if !vm.logFiles.isEmpty && tab == "logs" {
-                ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         // [FIX-261106-07] Share the same redaction Export
                         // Diagnostics applies, not the raw files.

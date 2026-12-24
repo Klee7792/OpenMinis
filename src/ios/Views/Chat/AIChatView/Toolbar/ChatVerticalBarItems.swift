@@ -46,11 +46,14 @@ struct ChatVerticalBarItems: View, Equatable {
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
 
     var body: some View {
-        Color.clear
-            .frame(width: 0, height: 0)
-            .allowsHitTesting(false)
-            .toolbar {
-                if key.usesVerticalBar {
+        // Conditional ToolbarContent (`if` directly inside `.toolbar`) needs
+        // iOS 16+, so branch at the View level and only attach the bottom-bar
+        // group when the vertical bar is in use.
+        if key.usesVerticalBar {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .allowsHitTesting(false)
+                .toolbar {
                     // One group, no spacers, default placement; it outranks
                     // every other item, so the top group's "..." and the rest
                     // overflow before these.
@@ -72,7 +75,11 @@ struct ChatVerticalBarItems: View, Equatable {
                     }
                     .minisVisibilityPriority(.highest)
                 }
-            }
+        } else {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .allowsHitTesting(false)
+        }
     }
 
     /// "1×", "1.25×" - as the floating capsule's speed chip.

@@ -483,8 +483,8 @@ private struct MarkdownFilePreview: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
             if case .loaded = loadState {
-                ToolbarItem(placement: .topBarLeading) {
                     // Single toggle button, NOT a segmented Picker.
                     //
                     // A `.segmented` Picker asks for the width of all its

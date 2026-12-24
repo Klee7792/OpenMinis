@@ -1338,8 +1338,8 @@ struct ServerPackageListView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(path.isEmpty || loading)
-                .foregroundStyle(path.isEmpty || loading ? CompatAnyShapeStyle(.tertiary)
-                                                         : CompatAnyShapeStyle(.tint))
+                .foregroundStyle(path.isEmpty || loading ? Color.secondary.opacity(0.6)
+                                                         : Color.accentColor)
                 .accessibilityLabel(AppLocalized("Up One Level"))
 
                 ScrollViewReader { proxy in

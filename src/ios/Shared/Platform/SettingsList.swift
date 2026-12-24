@@ -170,13 +170,13 @@ struct SettingsFormField: View {
         switch title {
         case .key(let key):
             if let axis {
-                TextField(key, text: $text, axis: axis)
+                compatTextField(key, text: $text, axis: axis)
             } else {
                 TextField(key, text: $text)
             }
         case .verbatim(let string):
             if let axis {
-                TextField(string, text: $text, axis: axis)
+                compatTextField(string, text: $text, axis: axis)
             } else {
                 TextField(string, text: $text)
             }

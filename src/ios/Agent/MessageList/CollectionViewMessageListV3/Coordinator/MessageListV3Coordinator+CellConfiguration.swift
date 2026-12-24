@@ -113,7 +113,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 cell.backgroundColor = .clear
                 let config = CompatHostingConfiguration {
                     BridgedAssistantHeaderV3(message: message, maxWidth: width,
-                                            onOpenSoulSettings: onOpenSoulSettings)
+                                            onOpenSoulSettings: self.onOpenSoulSettings)
                         .transaction { $0.disablesAnimations = true }
                         .environmentObject(vm)
                 }.minSize(width: 0, height: 0).margins(.all, 0)
@@ -143,7 +143,7 @@ extension CollectionViewMessageListV3.Coordinator {
                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
                     // [FIX-261026-08] Tool capsules end short of a trailing
                     // preview thumbnail.
-                    .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
+                    .environment(\.toolCapsuleCap, self.previewTuck.capsuleCap)
                 }.minSize(width: 0, height: 0).margins(.all, 0)
                 cell.applyContentConfiguration(config)
 
@@ -166,7 +166,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         maxWidth: width
                     )
                     .transaction { $0.disablesAnimations = true }
-                    .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
+                    .environment(\.toolCapsuleCap, self.previewTuck.capsuleCap)
                 }.minSize(width: 0, height: 0).margins(.all, 0)
                 cell.applyContentConfiguration(config)
 

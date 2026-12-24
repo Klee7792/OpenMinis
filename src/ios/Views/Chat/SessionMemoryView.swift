@@ -273,8 +273,8 @@ private struct MemoryContentView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
             if fileURL != nil {
-                ToolbarItem(placement: .topBarTrailing) {
                     if isEditing {
                         Button("Save") {
                             save()

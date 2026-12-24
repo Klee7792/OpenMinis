@@ -132,7 +132,7 @@ struct FolderPickerSheet: View {
                     // One-sentence auto-grouping context (≤100 chars). Typed
                     // here or prefilled by AI Suggest; never shown in the
                     // list, editable later from Rename Group.
-                    TextField("Description (optional, guides auto-grouping)", text: $newFolderDesc, axis: .vertical)
+                    compatTextField("Description (optional, guides auto-grouping)", text: $newFolderDesc, axis: .vertical)
                         .compatLineLimit(1...2)
                         .font(.subheadline)
                         .onChange(of: newFolderDesc) { v in

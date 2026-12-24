@@ -122,8 +122,8 @@ struct RcloneAddServerView: View {
                 // of a long directory listing it moved with the scroll and
                 // could sit off-screen entirely in a folder with many
                 // entries — the one control the screen exists to offer.
+                ToolbarItem(placement: .confirmationAction) {
                 if connectedRemote != nil {
-                    ToolbarItem(placement: .confirmationAction) {
                         Button("Save Here") { saveHere() }
                             .disabled(isListing)
                     }
@@ -295,8 +295,8 @@ struct RcloneAddServerView: View {
                     Text(isConnecting ? String(localized: "Connecting…")
                          : picksFolder ? String(localized: "Connect")
                                        : String(localized: "Connect & Save"))
-                        .foregroundStyle(isConnecting ? CompatAnyShapeStyle(.secondary)
-                                                      : CompatAnyShapeStyle(.tint))
+                        .foregroundStyle(isConnecting ? Color.secondary
+                                                      : Color.accentColor)
                 } icon: {
                     if isConnecting {
                         ProgressView().frame(width: 21, height: 21)

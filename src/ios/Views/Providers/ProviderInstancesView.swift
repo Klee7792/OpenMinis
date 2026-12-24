@@ -125,8 +125,8 @@ struct ProviderInstancesView: View {
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
             if !store.instances.isEmpty {
-                ToolbarItem(placement: .topBarLeading) {
                     EditButton()
                 }
             }
@@ -380,7 +380,7 @@ private struct InstanceRow: View {
                         .foregroundStyle(.quaternary)
                     Text(credentialSummary)
                         .font(.caption)
-                        .foregroundStyle(credentialDisplay.needsReauth ? CompatAnyShapeStyle(Color.red) : CompatAnyShapeStyle(.secondary))
+                        .foregroundStyle(credentialDisplay.needsReauth ? Color.red : Color.secondary)
                         .lineLimit(1)
                 }
                 if modelCount > 0 {
