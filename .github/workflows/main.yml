@@ -45,10 +45,35 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
+      # Restore first: when native deps are already cached, the tool-install step
+      # below skips Homebrew entirely (Intel macOS 26 has no bottles, so any brew
+      # install would try to build from source and stall/fail).
+      - name: Restore native dependencies cache
+        id: deps-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            deps/frameworks
+            deps/libs
+            deps/include
+            deps/resources
+            deps/lame-build
+            deps/ish/build-ios
+            deps/ish/build-native
+            deps/aot/.build-iphoneos
+            deps/build
+            deps/.cache
+            deps/.deps-built
+          key: ios-deps-v1-${{ hashFiles('deps/*.sh') }}
+
       - name: Install build tools
         timeout-minutes: 15
         run: |
           set -euo pipefail
+          if [ -f deps/.deps-built ]; then
+            echo "Native dependency cache hit; skipping Homebrew tool installs."
+            exit 0
+          fi
           export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
           BREW_PREFIX="$(brew --prefix)"
           # Runner images ship Homebrew LLVM (llvm@18 on macos-15, llvm@20 on macos-26).
@@ -87,24 +112,6 @@ jobs:
             cp src/ios/Configs/ProviderCustomization.xcconfig.example \
                src/ios/Configs/ProviderCustomization.xcconfig
           fi
-
-      - name: Restore native dependencies cache
-        id: deps-cache
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            deps/frameworks
-            deps/libs
-            deps/include
-            deps/resources
-            deps/lame-build
-            deps/ish/build-ios
-            deps/ish/build-native
-            deps/aot/.build-iphoneos
-            deps/build
-            deps/.cache
-            deps/.deps-built
-          key: ios-deps-v1-${{ hashFiles('deps/*.sh') }}
 
       - name: Build native dependencies
         id: deps-build
