@@ -28,7 +28,18 @@ enum AppDirectories {
     /// be read or written here.
     static func appGroupContainer(_ groupID: String) -> URL? {
         #if os(iOS)
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)
+        if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) {
+            return url
+        }
+        // Builds without the App Group entitlement (unsigned / re-signed
+        // sideloads on iOS 15) get nil from the system. Fall back to a sandbox
+        // directory instead of crashing; shared-container features (File
+        // Provider, Share extension) simply won't be shared, but the app runs.
+        let url = applicationSupport
+            .appendingPathComponent("AppGroupFallback", isDirectory: true)
+            .appendingPathComponent(groupID, isDirectory: true)
+        try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        return url
         #else
         let url = URL(fileURLWithPath: MinisHomeDirectory(), isDirectory: true)
             .appendingPathComponent("AppGroup", isDirectory: true)

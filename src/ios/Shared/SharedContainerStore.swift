@@ -18,9 +18,18 @@ enum SharedContainerStore {
         AppDirectories.appGroupContainer(appGroupID)?
             .appendingPathComponent("ShareExtension", isDirectory: true)
         #else
-        FileManager.default
-            .containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
-            .appendingPathComponent("ShareExtension", isDirectory: true)
+        if let container = FileManager.default
+            .containerURL(forSecurityApplicationGroupIdentifier: appGroupID) {
+            return container.appendingPathComponent("ShareExtension", isDirectory: true)
+        }
+        // No App Group entitlement (unsigned / re-signed sideload): use the same
+        // sandbox fallback as AppDirectories so callers get a usable directory.
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+            .appendingPathComponent("AppGroupFallback", isDirectory: true)
+            .appendingPathComponent(appGroupID, isDirectory: true)
+        let dir = base.appendingPathComponent("ShareExtension", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
         #endif
     }
 

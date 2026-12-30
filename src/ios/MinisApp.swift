@@ -1183,7 +1183,9 @@ struct MinisApp: App {
     private static func migrateSharedDirToAppGroup() {
         let fm = FileManager.default
         let library = fm.urls(for: .libraryDirectory, in: .userDomainMask).first!
-        let container = fm.containerURL(forSecurityApplicationGroupIdentifier: "group.com.openminis.app")!
+        // Never force-unwrap the group container: without the App Group
+        // entitlement (unsigned / re-signed sideload) it is nil on iOS 15.
+        let container = AppDirectories.appGroupContainer("group.com.openminis.app") ?? library
 
         let migrations: [(source: URL, dest: URL, label: String)] = [
             // Legacy Library/MinisChat/shared → new shared

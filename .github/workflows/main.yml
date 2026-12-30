@@ -180,6 +180,9 @@ jobs:
           rm -rf "$STAGE"
           mkdir -p "$STAGE/Payload"
           cp -R "$APP" "$STAGE/Payload/Minis.app"
+          # Extensions still target iOS 16 (AgentWidget links ActivityKit, which
+          # does not exist on iOS 15 and aborts at load). Not needed on iOS 15.
+          rm -rf "$STAGE/Payload/Minis.app/PlugIns"
           cd "$STAGE"
           zip -q -r "${{ github.workspace }}/Minis-ios15-unsigned.ipa" Payload
           ls -lh "${{ github.workspace }}/Minis-ios15-unsigned.ipa"
