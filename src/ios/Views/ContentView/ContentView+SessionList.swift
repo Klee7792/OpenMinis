@@ -188,7 +188,11 @@ extension ContentView {
             guard drawer.wrappedValue else { return }
             sidebarLog.info("[drawer] \(reason), closing the list drawer")
             withAnimation(.easeOut(duration: 0.3)) {
-                columnVisibilityBinding(stored).wrappedValue = .detailOnly
+                if #available(iOS 16.0, *) {
+                    columnVisibilityBinding(stored).wrappedValue = .detailOnly
+                } else {
+                    stored.wrappedValue = "detailOnly"
+                }
             }
         }
     }
